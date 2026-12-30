@@ -109,6 +109,95 @@ clapper_app_window_extra_options_free (ClapperAppWindowExtraOptions *extra_opts)
 }
 
 static void
+_suggested_action_activate_cb (GSimpleAction *action, GVariant *parameter, ClapperAppWindow *self)
+{
+  ClapperPlayer *player;
+  GstStructure *structure;
+  gchar *action_name = NULL;
+
+  g_object_get (action, "name", &action_name, NULL);
+  GST_DEBUG_OBJECT (self, "Triggered suggested action: \"%s\"", action_name);
+
+  player = clapper_gtk_av_get_player (CLAPPER_GTK_AV_CAST (self->video));
+  structure = gst_structure_new_empty (action_name);
+
+  clapper_player_post_message (player,
+      gst_message_new_application (NULL, structure),
+      CLAPPER_PLAYER_MESSAGE_DESTINATION_REACTABLES);
+
+  g_free (action_name);
+}
+
+static void
+_suggested_action_message_cb (ClapperPlayer *player,
+    GstMessage *msg, ClapperAppWindow *self)
+{
+  GSimpleAction *simple_action;
+  const gchar *action = NULL, *label = NULL;
+  gchar *win_action;
+  guint keyval = 0;
+  GdkModifierType mods = 0;
+
+  GST_DEBUG_OBJECT (self, "Received %" GST_PTR_FORMAT, msg);
+
+  if (!clapper_gtk_parse_suggested_action_message (msg, &action, &label, &keyval, &mods)) {
+    GST_ERROR_OBJECT (self, "Failed to parse \"suggested-action\" message");
+    return;
+  }
+
+  /* Ensure that such action is not yet mapped for this window */
+  if (g_action_map_lookup_action (G_ACTION_MAP (self), action)) {
+    GST_ERROR_OBJECT (self, "Action \"%s\" is already mapped!", action);
+    return;
+  }
+
+  win_action = g_strdup_printf ("win.%s", action);
+
+  /* If shortcut was also suggested */
+  if (keyval > 0) {
+    GtkApplication *gtk_app;
+    gchar *accel, **strv;
+    gboolean keybind_used, action_used;
+
+    accel = gtk_accelerator_name (keyval, mods);
+    gtk_app = gtk_window_get_application (GTK_WINDOW (self));
+
+    /* Check if accelerator is already registered */
+    strv = gtk_application_get_actions_for_accel (gtk_app, accel);
+    keybind_used = (strv && *strv);
+    g_strfreev (strv);
+
+    /* Check if window action is already registered */
+    strv = gtk_application_get_accels_for_action (gtk_app, win_action);
+    action_used = (strv && *strv);
+    g_strfreev (strv);
+
+    if (!keybind_used && !action_used) { // First time suggested
+      const gchar *accels[] = { accel, NULL };
+      GST_INFO_OBJECT (self, "Registering shortcut \"%s\" for action: \"%s\"", accel, action);
+      gtk_application_set_accels_for_action (gtk_app, win_action, accels);
+    } else if (keybind_used != action_used) { // Already used for something else
+      GST_ERROR_OBJECT (self, "%s \"%s\" is already used in application!",
+          (keybind_used) ? "Shortcut" : "Action",
+          (keybind_used) ? accel : action);
+    } else {
+      // This part is reached when a new app window is created
+      GST_DEBUG_OBJECT (self, "Action \"%s\" is already registered in application", action);
+    }
+
+    g_free (accel);
+  }
+
+  /* Map action to window. The same logic happens inside g_action_map_add_action_entries(). */
+  simple_action = g_simple_action_new (action, NULL);
+  g_signal_connect (simple_action, "activate", G_CALLBACK (_suggested_action_activate_cb), self);
+  g_action_map_add_action (G_ACTION_MAP (self), G_ACTION (simple_action));
+  g_object_unref (simple_action);
+
+  g_free (win_action);
+}
+
+static void
 _media_item_title_changed_cb (ClapperMediaItem *item,
     GParamSpec *pspec G_GNUC_UNUSED, ClapperAppWindow *self)
 {
@@ -1276,6 +1365,9 @@ clapper_app_window_constructed (GObject *object)
   gchar mpris_name[45];
   g_snprintf (mpris_name, sizeof (mpris_name),
       "org.mpris.MediaPlayer2.Clapper.instance%" G_GUINT16_FORMAT, instance_count++);
+
+  g_signal_connect (player, "message::suggested-action",
+      G_CALLBACK (_suggested_action_message_cb), self);
 
   self->settings = g_settings_new (CLAPPER_APP_ID);
   self->last_volume = PERCENTAGE_ROUND (g_settings_get_double (self->settings, "volume"));
