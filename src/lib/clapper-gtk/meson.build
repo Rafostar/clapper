@@ -147,6 +147,13 @@ if get_option('default_library') == 'static'
   clappergtk_c_args += ['-DCLAPPER_GTK_STATIC_COMPILATION']
 endif
 
+if (cc.has_header('linux/input-event-codes.h'))
+  clappergtk_c_args += ['-DHAVE_LINUX_INPUT_EVENT_CODES']
+else
+  subproject('compat-headers')
+  clappergtk_deps += dependency('compat-headers')
+endif
+
 clappergtk_headers_dir = join_paths(includedir, clapper_api_name, 'clapper-gtk')
 
 clappergtk_enums = gnome.mkenums_simple(
