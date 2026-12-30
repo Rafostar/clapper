@@ -112,6 +112,32 @@ methods that it&nbsp;needs.</p>
 <p>Note that when implementing <a href="vfunc.Reactable.queue_item_removed.html"><code>Clapper.ReactableInterface.queue_item_removed</code></a> you probably
 also want to implement <a href="vfunc.Reactable.queue_cleared.html"><code>Clapper.ReactableInterface.queue_cleared</code></a> as the former is not
 called for each item when clearing the whole queue for performance&nbsp;reasons.</p>
+<h3 id="custom-on-demand-actions">Custom on-demand actions<a class="md-anchor" href="#custom-on-demand-actions" title="Permanent link"></a></h3>
+<p>In some cases an action needs to take place on user request (e.g. via keyboard shortcut).
+The workflow of such implementation goes like&nbsp;this:</p>
+<ol>
+<li>
+<p>Enhancer notifies application about its extra action by sending it a custom <code>suggested-action</code>
+   message. This can be done easily via <a href="method.Reactable.suggest_action.html"><code>clapper_reactable_suggest_action()</code></a>. Do this once
+   for each action, usually in <a href="vfunc.Reactable.prepare.html"><code>Clapper.ReactableInterface.prepare</code></a>.</p>
+</li>
+<li>
+<p>Application listens for such messages by connecting to the player <code>message::suggested-action</code>
+   signal and parses them. For <span class="caps">GTK</span>-based applications, <code>ClapperGtk</code> library provides a parsing
+   function for convenience. As naming states, these are <em>suggestions</em>. Applications are
+   free to ignore them and/or assign a different shortcut for them if suggested one is already&nbsp;used.</p>
+</li>
+<li>
+<p>When user triggers an action, application uses <a href="method.Player.post_message.html"><code>clapper_player_post_message()</code></a> with
+   recipient set to <a href="enum.PlayerMessageDestination.html#reactables"><code>CLAPPER_PLAYER_MESSAGE_DESTINATION_REACTABLES</code></a> and message structure
+   name set to the action name read from <code>suggested-action</code>.</p>
+</li>
+<li>
+<p>A reactable implements <a href="vfunc.Reactable.message_received.html"><code>Clapper.ReactableInterface.message_received</code></a> where it checks whether
+   incoming message has name of an action it can handle (<code>gst_message_has_name (msg, action)</code>)
+   and does its own logic&nbsp;then.</p>
+</li>
+</ol>
     </div>
   </section>
 </section>
@@ -128,6 +154,9 @@ called for each item when clearing the whole queue for performance&nbsp;reasons.
           
         
         <li class="toc-list-item"><a href="#requirements"><span class="link-text">Requirements</span></a></li>
+          
+        
+        <li class="toc-list-item"><a href="#custom-on-demand-actions"><span class="link-text">Custom on-demand actions</span></a></li>
           
         
       

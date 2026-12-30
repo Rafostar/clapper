@@ -105,6 +105,8 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   
     <a class="method" href="method.Reactable.queue_remove_sync.html">queue_remove_sync</a>
   
+    <a class="method" href="method.Reactable.suggest_action.html">suggest_action</a>
+  
     <a class="method" href="method.Reactable.timeline_insert_sync.html">timeline_insert_sync</a>
   
     <a class="method" href="method.Reactable.timeline_remove_sync.html">timeline_remove_sync</a>
@@ -138,6 +140,8 @@ SPDX-License-Identifier: LGPL-2.1-or-later
   
     <a class="method" href="vfunc.Reactable.position_changed.html">position_changed</a>
   
+    <a class="method" href="vfunc.Reactable.prepare.html">prepare</a>
+  
     <a class="method" href="vfunc.Reactable.queue_cleared.html">queue_cleared</a>
   
     <a class="method" href="vfunc.Reactable.queue_item_added.html">queue_item_added</a>
@@ -151,6 +155,8 @@ SPDX-License-Identifier: LGPL-2.1-or-later
     <a class="method" href="vfunc.Reactable.speed_changed.html">speed_changed</a>
   
     <a class="method" href="vfunc.Reactable.state_changed.html">state_changed</a>
+  
+    <a class="method" href="vfunc.Reactable.unprepare.html">unprepare</a>
   
     <a class="method" href="vfunc.Reactable.volume_changed.html">volume_changed</a>
   
@@ -287,6 +293,17 @@ an <code>item</code> from the playback queue of the player that <code>reactable<
         </div>
       
         <div class="">
+          <h6><a href="method.Reactable.suggest_action.html">clapper_reactable_suggest_action</a></h6>
+          <div class="docblock">
+            <p>A convenience function that assembles and sends a <code>suggested-action</code> message from
+reactable enhancer to the application using <code>clapper_player_post_message()</code>.</p>
+          </div>
+          <div class="docblock">
+            <p><span class="emblem available-next" title="This method will be available in the next stable release">unstable</span>&nbsp;<span class="emblem available">since: 0.12</span></p>
+          </div>
+        </div>
+      
+        <div class="">
           <h6><a href="method.Reactable.timeline_insert_sync.html">clapper_reactable_timeline_insert_sync</a></h6>
           <div class="docblock">
             <p>A convenience function that within application main thread synchronously
@@ -382,6 +399,12 @@ removes <code>marker</code> from <code>timeline</code>.</p>
   void (* message_received) (
     ClapperReactable* reactable,
     GstMessage* msg
+  );
+  gboolean (* prepare) (
+    ClapperReactable* reactable
+  );
+  void (* unprepare) (
+    ClapperReactable* reactable
   );
   
 }</code></pre>
@@ -551,6 +574,26 @@ removes <code>marker</code> from <code>timeline</code>.</p>
           <td>&nbsp;</td><td style="vertical-align:top"><p>Custom message from user was received on reactables&nbsp;bus.</p></td>
         </tr>
         
+        <tr>
+          <td style="vertical-align:top"><code>prepare</code></td>
+          <td style="vertical-align:top"><pre><code>gboolean (* prepare) (
+    ClapperReactable* reactable
+  )</code></pre></td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td><td style="vertical-align:top"><p>Prepare a reactable that was just created and added to the&nbsp;player.</p></td>
+        </tr>
+        
+        <tr>
+          <td style="vertical-align:top"><code>unprepare</code></td>
+          <td style="vertical-align:top"><pre><code>void (* unprepare) (
+    ClapperReactable* reactable
+  )</code></pre></td>
+        </tr>
+        <tr>
+          <td>&nbsp;</td><td style="vertical-align:top"><p>Revert things done in prepare and stop any ongoing&nbsp;tasks.</p></td>
+        </tr>
+        
         </table>
       </div>
       
@@ -616,6 +659,16 @@ will be related to this <code>item</code> from now&nbsp;on.</p>
           </div>
           <div class="docblock">
             <p><span class="emblem available">since: 0.10</span></p>
+          </div>
+        </div>
+      
+        <div class="">
+          <h6 id="vfunc-prepare"><a href="vfunc.Reactable.prepare.html">Clapper.Reactable.prepare</a></h6>
+          <div class="docblock">
+            <p>Called right after created reactable instance is added to the&nbsp;player.</p>
+          </div>
+          <div class="docblock">
+            <p><span class="emblem available-next" title="This virtual method will be available in the next stable release">unstable</span>&nbsp;<span class="emblem available">since: 0.12</span></p>
           </div>
         </div>
       
@@ -686,6 +739,16 @@ will be related to this <code>item</code> from now&nbsp;on.</p>
           </div>
           <div class="docblock">
             <p><span class="emblem available">since: 0.10</span></p>
+          </div>
+        </div>
+      
+        <div class="">
+          <h6 id="vfunc-unprepare"><a href="vfunc.Reactable.unprepare.html">Clapper.Reactable.unprepare</a></h6>
+          <div class="docblock">
+            <p>Called right before enhancer is removed from the&nbsp;player.</p>
+          </div>
+          <div class="docblock">
+            <p><span class="emblem available-next" title="This virtual method will be available in the next stable release">unstable</span>&nbsp;<span class="emblem available">since: 0.12</span></p>
           </div>
         </div>
       
