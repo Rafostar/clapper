@@ -161,7 +161,7 @@
                 <property name="halign">center</property>
                 <property name="valign">center</property>
                 <property name="menu-button">
-                  <object class="GtkMenuButton">
+                  <object class="GtkMenuButton" id="menu_button">
                     <property name="icon-name">open-menu-symbolic</property>
                     <property name="menu-model">app_menu</property>
                     <style>
@@ -184,6 +184,7 @@
         <attribute name="label" translatable="yes">New Window</attribute>
         <attribute name="action">app.new-window</attribute>
       </item>
+      <!-- Enhancers insert additional actions here -->
     </section>
     <section>
       <item>

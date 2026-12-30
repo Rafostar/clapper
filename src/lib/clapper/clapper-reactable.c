@@ -79,6 +79,72 @@ clapper_reactable_get_player (ClapperReactable *self)
 }
 
 /**
+ * clapper_reactable_suggest_action:
+ * @action: action name (message name that enhancer will receive when triggered)
+ * @label: short and user friendly action title (apps might display it in UI)
+ * @keycodes: (array length=size) (element-type int) (transfer none) (nullable): an array of integers
+ *   with keys to be pressed, as defined in Linux
+ *   [input-event-codes.h](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input-event-codes.h)
+ * @size: number of values in @keycodes
+ *
+ * A convenience function that assembles and sends a `suggested-action` message from
+ * reactable enhancer to the application using [method@Clapper.Player.post_message].
+ *
+ * This is meant to be used mainly during [vfunc@Clapper.Reactable.prepare].
+ * Notifies application about possible action that given enhancer handles and
+ * (optionally) recommends a keyboard shortcut for it.
+ *
+ * Returns: Whether the suggestion was sent successfully.
+ *
+ * Since: 0.12
+ */
+gboolean
+clapper_reactable_suggest_action (ClapperReactable *self, const gchar *action,
+    const gchar *label, const gint *keycodes, gsize size)
+{
+  ClapperPlayer *player;
+  GstStructure *structure;
+
+  g_return_val_if_fail (CLAPPER_IS_REACTABLE (self), FALSE);
+  g_return_val_if_fail (action != NULL, FALSE);
+  g_return_val_if_fail (label != NULL, FALSE);
+  g_return_val_if_fail (keycodes != NULL || size == 0, FALSE);
+
+  player = clapper_reactable_get_player (self);
+  if (G_UNLIKELY (player == NULL))
+    return FALSE;
+
+  structure = gst_structure_new ("suggested-action",
+      "action", G_TYPE_STRING, action,
+      "label", G_TYPE_STRING, label, NULL);
+
+  if (keycodes && size > 0) {
+    GValue value = G_VALUE_INIT;
+    gsize i;
+
+    gst_value_array_init (&value, size);
+    for (i = 0; i < size; ++i) {
+      GValue item = G_VALUE_INIT;
+
+      g_value_init (&item, G_TYPE_INT);
+      g_value_set_int (&item, keycodes[i]);
+
+      gst_value_array_append_and_take_value (&value, &item);
+    }
+    gst_structure_take_value (structure, "keycodes", &value);
+  }
+
+  /* NOTE: Enhancer object should not reach the app,
+   * so pass NULL as message source here */
+  clapper_player_post_message (player,
+      gst_message_new_application (NULL, structure),
+      CLAPPER_PLAYER_MESSAGE_DESTINATION_APPLICATION);
+  gst_object_unref (player);
+
+  return TRUE;
+}
+
+/**
  * clapper_reactable_queue_append_sync:
  * @reactable: a #ClapperReactable
  * @item: a #ClapperMediaItem

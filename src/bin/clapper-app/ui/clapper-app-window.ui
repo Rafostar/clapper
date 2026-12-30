@@ -24,7 +24,7 @@
               </object>
             </child>
             <child type="fading-overlay">
-              <object class="ClapperAppHeaderbar">
+              <object class="ClapperAppHeaderbar" id="headerbar">
                 <property name="valign">start</property>
               </object>
             </child>
