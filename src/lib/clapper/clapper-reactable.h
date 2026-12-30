@@ -262,6 +262,9 @@ CLAPPER_API
 ClapperPlayer * clapper_reactable_get_player (ClapperReactable *reactable);
 
 CLAPPER_API
+gboolean clapper_reactable_suggest_action (ClapperReactable *reactable, const gchar *action, const gchar *label, const gint *keycodes, gsize size);
+
+CLAPPER_API
 void clapper_reactable_queue_append_sync (ClapperReactable *reactable, ClapperMediaItem *item);
 
 CLAPPER_API
