@@ -93,7 +93,7 @@ jobs:
         rm -rf $BUILD_PREFIX/include
         rm -rf $BUILD_PREFIX/lib/pkgconfig
     - name: Installer
-      uses: Minionguyjpro/Inno-Setup-Action@v1.2.5
+      uses: Minionguyjpro/Inno-Setup-Action@v1.3.1
       with:
         path: builddir/pkgs/windows-installer/clapper.iss
         options: /O+
