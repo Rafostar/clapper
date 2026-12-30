@@ -34,6 +34,7 @@ struct _ClapperAppHeaderbar
   GtkWidget *previous_item_revealer;
   GtkWidget *next_item_revealer;
   GtkWidget *win_buttons_revealer;
+  GtkWidget *menu_button;
 
   GtkDropTarget *drop_target;
 
@@ -127,6 +128,17 @@ drop_cb (GtkDropTarget *drop_target, const GValue *value,
   return success;
 }
 
+void
+clapper_app_headerbar_add_extra_action (ClapperAppHeaderbar *self,
+    const gchar *label, const gchar *detailed_action)
+{
+  GMenuModel *menu_model = gtk_menu_button_get_menu_model (GTK_MENU_BUTTON (self->menu_button));
+  GMenuModel *section = g_menu_model_get_item_link (menu_model, 0, G_MENU_LINK_SECTION);
+
+  g_menu_append (G_MENU (section), label, detailed_action);
+  g_object_unref (section);
+}
+
 static void
 clapper_app_headerbar_init (ClapperAppHeaderbar *self)
 {
@@ -173,6 +185,7 @@ clapper_app_headerbar_class_init (ClapperAppHeaderbarClass *klass)
   gtk_widget_class_bind_template_child (widget_class, ClapperAppHeaderbar, previous_item_revealer);
   gtk_widget_class_bind_template_child (widget_class, ClapperAppHeaderbar, next_item_revealer);
   gtk_widget_class_bind_template_child (widget_class, ClapperAppHeaderbar, win_buttons_revealer);
+  gtk_widget_class_bind_template_child (widget_class, ClapperAppHeaderbar, menu_button);
   gtk_widget_class_bind_template_child (widget_class, ClapperAppHeaderbar, drop_target);
 
   gtk_widget_class_bind_template_callback (widget_class, container_adapt_cb);

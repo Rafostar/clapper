@@ -25,6 +25,7 @@
 #include <clapper-gtk/clapper-gtk.h>
 
 #include "clapper-app-window.h"
+#include "clapper-app-headerbar.h"
 #include "clapper-app-file-dialog.h"
 #include "clapper-app-utils.h"
 
@@ -55,6 +56,7 @@ struct _ClapperAppWindow
   GtkWidget *video;
   ClapperGtkBillboard *billboard;
   ClapperGtkSimpleControls *simple_controls;
+  ClapperAppHeaderbar *headerbar;
 
   GtkDropTarget *drop_target;
   GtkCssProvider *provider;
@@ -194,6 +196,7 @@ _suggested_action_message_cb (ClapperPlayer *player,
   g_action_map_add_action (G_ACTION_MAP (self), G_ACTION (simple_action));
   g_object_unref (simple_action);
 
+  clapper_app_headerbar_add_extra_action (self->headerbar, label, win_action);
   g_free (win_action);
 }
 
@@ -1515,6 +1518,7 @@ clapper_app_window_class_init (ClapperAppWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, ClapperAppWindow, video);
   gtk_widget_class_bind_template_child (widget_class, ClapperAppWindow, billboard);
   gtk_widget_class_bind_template_child (widget_class, ClapperAppWindow, simple_controls);
+  gtk_widget_class_bind_template_child (widget_class, ClapperAppWindow, headerbar);
   gtk_widget_class_bind_template_child (widget_class, ClapperAppWindow, drop_target);
 
   gtk_widget_class_bind_template_callback (widget_class, video_toggle_fullscreen_cb);

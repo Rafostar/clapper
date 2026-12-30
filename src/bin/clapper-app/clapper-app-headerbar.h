@@ -28,4 +28,7 @@ G_BEGIN_DECLS
 
 G_DECLARE_FINAL_TYPE (ClapperAppHeaderbar, clapper_app_headerbar, CLAPPER_APP, HEADERBAR, ClapperGtkContainer)
 
+G_GNUC_INTERNAL
+void clapper_app_headerbar_add_extra_action (ClapperAppHeaderbar *headerbar, const gchar *label, const gchar *detailed_action);
+
 G_END_DECLS
