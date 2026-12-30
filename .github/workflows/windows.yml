@@ -23,42 +23,43 @@ jobs:
     - name: Setup MSYS2
       uses: msys2/setup-msys2@v2
       with:
-        msystem: MINGW64
+        msystem: UCRT64
         update: true
         install: |-
-          mingw-w64-${{ matrix.arch }}-meson
-          mingw-w64-${{ matrix.arch }}-gcc
-          mingw-w64-${{ matrix.arch }}-glib2
-          mingw-w64-${{ matrix.arch }}-gstreamer
-          mingw-w64-${{ matrix.arch }}-gst-plugins-base
-          mingw-w64-${{ matrix.arch }}-gst-plugins-good
-          mingw-w64-${{ matrix.arch }}-gst-plugins-bad
-          mingw-w64-${{ matrix.arch }}-gst-plugins-ugly
-          mingw-w64-${{ matrix.arch }}-gst-libav
-          mingw-w64-${{ matrix.arch }}-libpeas2
-          mingw-w64-${{ matrix.arch }}-libsoup3
-          mingw-w64-${{ matrix.arch }}-libmicrodns
-          mingw-w64-${{ matrix.arch }}-gtk4
-          mingw-w64-${{ matrix.arch }}-libadwaita
+          mingw-w64-ucrt-${{ matrix.arch }}-meson
+          mingw-w64-ucrt-${{ matrix.arch }}-gcc
+          mingw-w64-ucrt-${{ matrix.arch }}-glib2
+          mingw-w64-ucrt-${{ matrix.arch }}-gstreamer
+          mingw-w64-ucrt-${{ matrix.arch }}-gst-plugins-base
+          mingw-w64-ucrt-${{ matrix.arch }}-gst-plugins-good
+          mingw-w64-ucrt-${{ matrix.arch }}-gst-plugins-bad
+          mingw-w64-ucrt-${{ matrix.arch }}-gst-plugins-ugly
+          mingw-w64-ucrt-${{ matrix.arch }}-gst-libav
+          mingw-w64-ucrt-${{ matrix.arch }}-libpeas2
+          mingw-w64-ucrt-${{ matrix.arch }}-libsoup3
+          mingw-w64-ucrt-${{ matrix.arch }}-libmicrodns
+          mingw-w64-ucrt-${{ matrix.arch }}-gtk4
+          mingw-w64-ucrt-${{ matrix.arch }}-libadwaita
     - name: Prepare
       run: |
         BUILD_PREFIX="$GITHUB_WORKSPACE/clapper-win-${{ matrix.arch }}"
+        MSYS_PREFIX="/ucrt64"
 
         mkdir -p $BUILD_PREFIX/bin
-        cp /mingw64/bin/gdbus.exe $BUILD_PREFIX/bin/
-        cp /mingw64/bin/gst-inspect-1.0.exe $BUILD_PREFIX/bin/
+        cp $MSYS_PREFIX/bin/gdbus.exe $BUILD_PREFIX/bin/
+        cp $MSYS_PREFIX/bin/gst-inspect-1.0.exe $BUILD_PREFIX/bin/
 
         mkdir -p $BUILD_PREFIX/lib
-        cp -r /mingw64/lib/gio $BUILD_PREFIX/lib/
-        cp -r /mingw64/lib/gstreamer-1.0 $BUILD_PREFIX/lib/
-        cp -r /mingw64/lib/gdk-pixbuf-2.0 $BUILD_PREFIX/lib/
+        cp -r $MSYS_PREFIX/lib/gio $BUILD_PREFIX/lib/
+        cp -r $MSYS_PREFIX/lib/gstreamer-1.0 $BUILD_PREFIX/lib/
+        cp -r $MSYS_PREFIX/lib/gdk-pixbuf-2.0 $BUILD_PREFIX/lib/
 
         mkdir -p $BUILD_PREFIX/share/glib-2.0/schemas
-        cp -r /mingw64/share/glib-2.0/schemas/*.xml $BUILD_PREFIX/share/glib-2.0/schemas/
-        cp -r /mingw64/share/icons $BUILD_PREFIX/share/
+        cp -r $MSYS_PREFIX/share/glib-2.0/schemas/*.xml $BUILD_PREFIX/share/glib-2.0/schemas/
+        cp -r $MSYS_PREFIX/share/icons $BUILD_PREFIX/share/
 
         mkdir -p $BUILD_PREFIX/share/xml/iso-codes
-        cp /mingw64/share/xml/iso-codes/iso_639.xml $BUILD_PREFIX/share/xml/iso-codes/
+        cp $MSYS_PREFIX/share/xml/iso-codes/iso_639.xml $BUILD_PREFIX/share/xml/iso-codes/
 
         cd "$BUILD_PREFIX/lib/gstreamer-1.0"
         rm -f \
@@ -77,11 +78,14 @@ jobs:
     - name: Package
       run: |
         BUILD_PREFIX="$GITHUB_WORKSPACE/clapper-win-${{ matrix.arch }}"
+        MSYS_DLL="/ucrt64/[^ ]*\.dll"
 
-        ldd $BUILD_PREFIX/bin/clapper.exe | grep '\/mingw.*\.dll' -o | xargs -I{} cp -n "{}" $BUILD_PREFIX/bin
-        find $BUILD_PREFIX/lib/clapper-0.0/ -name '*\.dll' -type f -exec ldd "{}" \; | grep '\/mingw.*\.dll' -o | xargs -I{} cp -n "{}" $BUILD_PREFIX/bin
-        find $BUILD_PREFIX/lib/gstreamer-1.0/ -name '*\.dll' -type f -exec ldd "{}" \; | grep '\/mingw.*\.dll' -o | xargs -I{} cp -n "{}" $BUILD_PREFIX/bin
-        find $BUILD_PREFIX/lib/gio/ -name '*\.dll' -type f -exec ldd "{}" \; | grep '\/mingw.*\.dll' -o | xargs -I{} cp -n "{}" $BUILD_PREFIX/bin
+        copy_dlls() { grep -oE "$MSYS_DLL" | sort -u | xargs -I{} cp -n "{}" "$BUILD_PREFIX/bin"; }
+
+        ldd "$BUILD_PREFIX/bin/clapper.exe" | copy_dlls
+        find "$BUILD_PREFIX/lib/clapper-0.0/" -name '*.dll' -type f -exec ldd "{}" + | copy_dlls
+        find "$BUILD_PREFIX/lib/gstreamer-1.0/" -name '*.dll' -type f -exec ldd "{}" + | copy_dlls
+        find "$BUILD_PREFIX/lib/gio/" -name '*.dll' -type f -exec ldd "{}" + | copy_dlls
     - name: Cleanup
       run: |
         BUILD_PREFIX="$GITHUB_WORKSPACE/clapper-win-${{ matrix.arch }}"
