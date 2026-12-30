@@ -30,7 +30,7 @@ jobs:
         flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
         flatpak --system install -y --noninteractive flathub org.flatpak.Builder
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         submodules: recursive
     - name: Build
@@ -42,7 +42,7 @@ jobs:
         arch: ${{ matrix.arch }}
         upload-artifact: false
     - name: Upload
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: clapper-flatpak-${{ matrix.arch }}
         path: com.github.rafostar.Clapper.flatpak
